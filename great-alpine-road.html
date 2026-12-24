@@ -64,6 +64,18 @@ th,td{text-align:left;padding:10px 14px;border-top:1px solid var(--line);vertica
 th{background:var(--accent-soft);font-weight:600;border-top:0}
 footer{margin-top:44px;color:var(--muted);font-style:italic;font-size:.98rem}
 @media (max-width:560px){.stop{grid-template-columns:64px 1fr}.stop .badge{grid-column:2;justify-self:start}.note{grid-column:2}}
+.mapcard{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:16px}
+#map{height:min(70vh,520px);background:var(--sky)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;padding:14px 18px;border-top:1px solid var(--line);font-size:1rem;align-items:center}
+.legend .k{display:inline-flex;align-items:center;gap:8px}
+.legend .sw{width:22px;height:5px;border-radius:3px;display:inline-block}
+.legend a{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 12px;text-decoration:none;font-size:.95rem}
+.pin{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font:600 13px/1 system-ui,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.pin.stay{border-radius:6px}
+.maplibregl-popup-content{font:16px/1.4 var(--font);color:#22262a;padding:12px 14px}
+.maplibregl-popup-content b{display:block;font-size:1.05rem}
+.pin{cursor:pointer}
+@media print{#map{height:420px}.legend a{display:none}}
 @media print{.back{display:none}.hero svg{display:none}.hero{padding-bottom:26px}.day,.card{break-inside:avoid}}
 </style>
 </head>
@@ -83,6 +95,12 @@ footer{margin-top:44px;color:var(--muted);font-style:italic;font-size:.98rem}
     <path d="M0 160c160-20 320 6 480-10s320 4 480-14v34H0z" fill="var(--bg)"/>
   </svg>
 </header>
+
+<h2>The route<small>3D terrain: drag with two fingers to tilt and rotate. Tap a pin for the stop. Use 2D for a flat map.</small></h2>
+<div class="mapcard">
+  <div id="map" role="region" aria-label="Map of the trip route"></div>
+  <div class="legend" id="legend"></div>
+</div>
 
 <h2>Day by day<small>Times are a guide. Stop every couple of hours so the dog can stretch.</small></h2>
 
@@ -163,5 +181,125 @@ footer{margin-top:44px;color:var(--muted);font-style:italic;font-size:.98rem}
 
 <footer>Pet policies and opening hours change, so confirm before you go.</footer>
 </div>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+(function(){
+  var DAYS=[
+    {name:"Day 1 · Gippsland to Omeo",color:"#d6402a",stops:[
+      ["Melbourne (start)",-37.8136,144.9631,"8:00 AM",""],
+      ["Metung",-37.8833,147.8500,"11:30 AM","Lakeside lunch"],
+      ["Bairnsdale",-37.8235,147.6281,"1:00 PM","River walk, silt jetties"],
+      ["Bruthen",-37.7081,147.8342,"2:00 PM","Tambo River stretch"],
+      ["Ensay",-37.3830,147.8330,"3:00 PM",""],
+      ["Swifts Creek",-37.2600,147.7220,"3:30 PM","Bakery stop"],
+      ["Omeo: Fresh Air Accommodation",-37.0997,147.5934,"4:15 PM","Night 1","stay"]]},
+    {name:"Day 2 · Over the top to Bright",color:"#2f6b4f",stops:[
+      ["Omeo",-37.0997,147.5934,"9:00 AM","Leave"],
+      ["Dinner Plain",-37.0225,147.2416,"10:00 AM","Dog-friendly trail walk"],
+      ["Mt Hotham",-36.9823,147.1419,"11:30 AM","Dog stays in the car"],
+      ["Harrietville",-36.8825,147.0623,"12:30 PM","Lunch, river walk"],
+      ["Bright: High Country Motor Inn",-36.7330,146.9700,"2:00 PM","Night 2","stay"],
+      ["Canyon Walk",-36.7263,146.9580,"3:30 PM","Partly off-leash"],
+      ["Bright Brewery",-36.7264,146.9618,"6:30 PM","Dinner, beer garden"]]},
+    {name:"Day 3 · Down the valley and home",color:"#2a6fb0",stops:[
+      ["Bright",-36.7300,146.9600,"9:00 AM","Leave"],
+      ["Porepunkah",-36.6960,146.9100,"9:15 AM","River stroll"],
+      ["Ovens Hotel",-36.6070,146.7820,"10:00 AM","Coffee break"],
+      ["Myrtleford",-36.5600,146.7240,"10:30 AM",""],
+      ["Milawa",-36.4440,146.4300,"12:00 PM","Cheese and lunch"],
+      ["Wangaratta",-36.3580,146.3120,"1:30 PM","Gardens"],
+      ["Melbourne (home)",-37.8136,144.9631,"~4:30 PM",""]]}
+  ];
+  var legend=document.getElementById("legend");
+  function gmaps(st){
+    var p=function(s){return s[1]+","+s[2]};
+    var mid=st.slice(1,-1).map(p).join("|");
+    return "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin="+p(st[0])+"&destination="+p(st[st.length-1])+(mid?"&waypoints="+encodeURIComponent(mid):"");
+  }
+  DAYS.forEach(function(d){
+    var k=document.createElement("span");k.className="k";
+    k.innerHTML='<span class="sw" style="background:'+d.color+'"></span>'+d.name.split(" \u00b7 ")[0]+' <a href="'+gmaps(d.stops)+'" target="_blank" rel="noopener">Open in Google Maps</a>';
+    legend.appendChild(k);
+  });
+  var mapEl=document.getElementById("map");
+  if(!window.maplibregl){mapEl.innerHTML='<p style="padding:20px">The map couldn\u2019t load. Use the Google Maps links below.</p>';return;}
+  var map=new maplibregl.Map({
+    container:"map",
+    style:{version:8,
+      sources:{
+        osm:{type:"raster",tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,maxzoom:19,
+          attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'},
+        dem:{type:"raster-dem",tiles:["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
+          encoding:"terrarium",tileSize:256,maxzoom:14,attribution:"Terrain: Mapzen / AWS Open Data"}
+      },
+      layers:[
+        {id:"osm",type:"raster",source:"osm"},
+        {id:"hills",type:"hillshade",source:"dem",paint:{"hillshade-exaggeration":0.35}}
+      ],
+      terrain:{source:"dem",exaggeration:1.6},
+      sky:{}
+    },
+    center:[147.1,-37.1],zoom:7,pitch:55,bearing:-20,maxPitch:75,cooperativeGestures:true
+  });
+  map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"top-right");
+  map.addControl(new maplibregl.FullscreenControl(),"top-right");
+
+  // 2D / 3D toggle
+  var is3d=true;
+  function Toggle(){}
+  Toggle.prototype.onAdd=function(){
+    var c=document.createElement("div");c.className="maplibregl-ctrl maplibregl-ctrl-group";
+    var b=document.createElement("button");b.type="button";b.textContent="2D";b.title="Switch to flat view";
+    b.style.cssText="width:auto;padding:0 10px;font:600 13px system-ui,sans-serif";
+    b.onclick=function(){
+      is3d=!is3d;
+      map.setTerrain(is3d?{source:"dem",exaggeration:1.6}:null);
+      map.easeTo({pitch:is3d?55:0,bearing:is3d?-20:0,duration:800});
+      b.textContent=is3d?"2D":"3D";b.title=is3d?"Switch to flat view":"Switch to 3D view";
+    };
+    c.appendChild(b);return c;
+  };
+  Toggle.prototype.onRemove=function(){};
+  map.addControl(new Toggle(),"top-right");
+
+  var bounds=new maplibregl.LngLatBounds(),n=0,seen={};
+  DAYS.forEach(function(d){d.stops.forEach(function(s){if(!/Melbourne/.test(s[0]))bounds.extend([s[2],s[1]])})});
+
+  map.on("load",function(){
+    DAYS.forEach(function(d,i){
+      var id="day"+i;
+      var straight={type:"Feature",geometry:{type:"LineString",coordinates:d.stops.map(function(s){return [s[2],s[1]]})}};
+      map.addSource(id,{type:"geojson",data:straight});
+      map.addLayer({id:id+"-casing",type:"line",source:id,layout:{"line-join":"round","line-cap":"round"},paint:{"line-color":"#ffffff","line-width":7,"line-opacity":.8}});
+      map.addLayer({id:id,type:"line",source:id,layout:{"line-join":"round","line-cap":"round"},paint:{"line-color":d.color,"line-width":4,"line-dasharray":[2,2]}});
+      var coords=d.stops.map(function(s){return s[2]+","+s[1]}).join(";");
+      fetch("https://router.project-osrm.org/route/v1/driving/"+coords+"?overview=full&geometries=geojson")
+        .then(function(r){return r.json()})
+        .then(function(j){
+          if(!j.routes||!j.routes[0])return;
+          map.getSource(id).setData({type:"Feature",geometry:j.routes[0].geometry});
+          map.setPaintProperty(id,"line-dasharray",[1,0]);
+        }).catch(function(){});
+    });
+    map.fitBounds(bounds,{padding:40,pitch:55,bearing:-20,duration:0});
+  });
+
+  DAYS.forEach(function(d){
+    d.stops.forEach(function(s){
+      var key=s[1]+","+s[2];
+      if(seen[key])return; seen[key]=1;
+      var isEnd=/Melbourne/.test(s[0]);
+      var el=document.createElement("div");
+      el.className="pin"+(s[5]?" stay":"");el.style.background=d.color;
+      el.textContent=isEnd?"\u2302":String(++n);el.title=s[0];
+      var q="https://www.google.com/maps/search/?api=1&query="+s[1]+","+s[2];
+      var pop=new maplibregl.Popup({offset:16,maxWidth:"260px"}).setHTML(
+        "<b>"+s[0]+"</b>"+d.name.split(" \u00b7 ")[0]+" \u00b7 "+s[3]+(s[4]?"<br>"+s[4]:"")+'<br><a href="'+q+'" target="_blank" rel="noopener">Open in Google Maps</a>');
+      new maplibregl.Marker({element:el}).setLngLat([s[2],s[1]]).setPopup(pop).addTo(map);
+    });
+  });
+})();
+</script>
 </body>
 </html>
