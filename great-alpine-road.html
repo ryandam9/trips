@@ -72,8 +72,24 @@ footer{margin-top:44px;color:var(--muted);font-style:italic;font-size:.98rem}
 .legend a{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 12px;text-decoration:none;font-size:.95rem}
 .pin{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font:600 13px/1 system-ui,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .pin.stay{border-radius:6px}
-.maplibregl-popup-content{font:16px/1.4 var(--font);color:#22262a;padding:12px 14px}
-.maplibregl-popup-content b{display:block;font-size:1.05rem}
+.maplibregl-popup-content{padding:12px 14px;border-radius:12px}
+.pop{font:15px/1.4 var(--font);color:#22262a}
+.pop b{display:block;font-size:1.1rem;margin:2px 0 4px}
+.pop p{margin:0 0 6px;color:#4d5459}
+.pop-day{font:600 11px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.pop-h{font:600 12px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#2f6b4f;margin:8px 0 4px}
+.pop ul{list-style:none;margin:0 0 8px;padding:0}
+.pop li{display:flex;gap:6px;align-items:flex-start;margin:3px 0}
+.dog{flex:none;width:18px;text-align:center}
+.dog-o{opacity:.55}
+.bed{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;color:#fff;vertical-align:middle}
+.bed-pin{width:28px;height:28px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}
+.bed-pin.bed-book{width:34px;height:34px;border-width:3px;box-shadow:0 0 0 3px rgba(122,63,176,.35),0 2px 6px rgba(0,0,0,.4)}
+.bed-pin.bed-book svg{width:19px;height:19px}
+.bed-pin.bed-no{opacity:.8;width:24px;height:24px}
+.lodge-legend{flex-wrap:wrap;gap:8px 16px;width:100%;padding-top:6px;border-top:1px dashed var(--line)}
+.lodge-legend input{accent-color:var(--accent);width:18px;height:18px}
+.dog-key{font-size:.95rem;color:var(--muted)}
 .pin{cursor:pointer}
 @media print{#map{height:420px}.legend a{display:none}}
 @media print{.back{display:none}.hero svg{display:none}.hero{padding-bottom:26px}.day,.card{break-inside:avoid}}
@@ -96,7 +112,7 @@ footer{margin-top:44px;color:var(--muted);font-style:italic;font-size:.98rem}
   </svg>
 </header>
 
-<h2>The route<small>3D terrain: drag with two fingers to tilt and rotate. Tap a pin for the stop. Use 2D for a flat map.</small></h2>
+<h2>The route<small>3D terrain: drag with two fingers to tilt and rotate. Tap a numbered pin for the top sights there, or a bed pin for a place to stay. 🐾 means dogs OK (faded: outside or on lead), 🚫 means no dogs.</small></h2>
 <div class="mapcard">
   <div id="map" role="region" aria-label="Map of the trip route"></div>
   <div class="legend" id="legend"></div>
@@ -185,43 +201,85 @@ footer{margin-top:44px;color:var(--muted);font-style:italic;font-size:.98rem}
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 (function(){
+  // see: [spot, dog note]  dog: "y" dogs OK, "n" no dogs, "o" outside only / on lead
   var DAYS=[
-    {name:"Day 1 · Gippsland to Omeo",color:"#d6402a",stops:[
-      ["Melbourne (start)",-37.8136,144.9631,"8:00 AM",""],
-      ["Metung",-37.8833,147.8500,"11:30 AM","Lakeside lunch"],
-      ["Bairnsdale",-37.8235,147.6281,"1:00 PM","River walk, silt jetties"],
-      ["Bruthen",-37.7081,147.8342,"2:00 PM","Tambo River stretch"],
-      ["Ensay",-37.3830,147.8330,"3:00 PM",""],
-      ["Swifts Creek",-37.2600,147.7220,"3:30 PM","Bakery stop"],
-      ["Omeo: Fresh Air Accommodation",-37.0997,147.5934,"4:15 PM","Night 1","stay"]]},
-    {name:"Day 2 · Over the top to Bright",color:"#2f6b4f",stops:[
-      ["Omeo",-37.0997,147.5934,"9:00 AM","Leave"],
-      ["Dinner Plain",-37.0225,147.2416,"10:00 AM","Dog-friendly trail walk"],
-      ["Mt Hotham",-36.9823,147.1419,"11:30 AM","Dog stays in the car"],
-      ["Harrietville",-36.8825,147.0623,"12:30 PM","Lunch, river walk"],
-      ["Bright: High Country Motor Inn",-36.7330,146.9700,"2:00 PM","Night 2","stay"],
-      ["Canyon Walk",-36.7263,146.9580,"3:30 PM","Partly off-leash"],
-      ["Bright Brewery",-36.7264,146.9618,"6:30 PM","Dinner, beer garden"]]},
-    {name:"Day 3 · Down the valley and home",color:"#2a6fb0",stops:[
-      ["Bright",-36.7300,146.9600,"9:00 AM","Leave"],
-      ["Porepunkah",-36.6960,146.9100,"9:15 AM","River stroll"],
-      ["Ovens Hotel",-36.6070,146.7820,"10:00 AM","Coffee break"],
-      ["Myrtleford",-36.5600,146.7240,"10:30 AM",""],
-      ["Milawa",-36.4440,146.4300,"12:00 PM","Cheese and lunch"],
-      ["Wangaratta",-36.3580,146.3120,"1:30 PM","Gardens"],
-      ["Melbourne (home)",-37.8136,144.9631,"~4:30 PM",""]]}
+    {name:"Day 1",title:"Gippsland to Omeo",color:"#d6402a",stops:[
+      {n:"Melbourne",ll:[-37.8136,144.9631],t:"8:00 AM",note:"Start. M1 and Princes Hwy east.",home:1},
+      {n:"Metung",ll:[-37.8833,147.8500],t:"11:30 AM",note:"Lakeside lunch on the Gippsland Lakes.",see:[
+        ["Metung waterfront boardwalk","y"],["Pelicans at the wharf","y"],["Lake King views","y"],["Metung Hot Springs","n"]]},
+      {n:"Bairnsdale",ll:[-37.8235,147.6281],t:"1:00 PM",note:"River town, gateway to the lakes.",see:[
+        ["Mitchell River walking track","o"],["Mitchell River silt jetties (Eagle Point, 20 min)","o"],["St Mary's Church painted ceiling","n"],["Howitt Park playground and river","o"]]},
+      {n:"Bruthen",ll:[-37.7081,147.8342],t:"2:00 PM",note:"Village on the Tambo River.",see:[
+        ["Tambo River bridge and reserve","o"],["East Gippsland Rail Trail","o"],["Heritage main street","y"]]},
+      {n:"Ensay",ll:[-37.3830,147.8330],t:"3:00 PM",note:"Quiet stop on the climb north.",see:[
+        ["Tambo Valley farmland views","y"]]},
+      {n:"Swifts Creek",ll:[-37.2600,147.7220],t:"3:30 PM",note:"Bakery stop. Road gets twisty from here.",see:[
+        ["Local bakery","o"],["Tambo River","o"]]},
+      {n:"Omeo",ll:[-37.1011,147.5899],t:"4:15 PM",note:"Historic gold-rush town. Night 1.",see:[
+        ["Oriental Claims Historic Area (old gold diggings walk)","o"],["Historic Day Avenue buildings","y"],["Livingstone Creek","o"],["Golden Age Hotel pub meals","o"]]}]},
+    {name:"Day 2",title:"Over the top to Bright",color:"#2f6b4f",stops:[
+      {n:"Omeo",ll:[-37.1011,147.5899],t:"9:00 AM",note:"Leave.",dup:1},
+      {n:"Dinner Plain",ll:[-37.0225,147.2416],t:"10:00 AM",note:"The dog-friendly alpine village.",see:[
+        ["Snow gum walking trails","y"],["Dinner Plain Track","o"],["Alpine meadow views","y"],["Hotel High Plains for coffee","o"]]},
+      {n:"Mt Hotham",ll:[-36.9823,147.1419],t:"11:30 AM",note:"Highest alpine village in Victoria. Dog must stay in the car.",see:[
+        ["Danny's Lookout","n"],["Views to Mt Feathertop and the Razorback","n"],["Summer wildflowers","n"],["Scenic drive over the summit","y"]]},
+      {n:"Harrietville",ll:[-36.8825,147.0623],t:"12:30 PM",note:"Lunch at the foot of the mountain.",see:[
+        ["Ovens River swimming hole","o"],["Tronoh Dredge Reserve","o"],["Pioneer Park","o"]]},
+      {n:"Bright",ll:[-36.7257,146.9496],t:"2:00 PM",note:"Check in. Night 2.",see:[
+        ["Canyon Walk and suspension bridges","y"],["Centenary Park and the Ovens River","o"],["Huggins Lookout","o"],["Bright Brewery beer garden","o"]]},
+      {n:"Canyon Walk",ll:[-36.7263,146.9580],t:"3:30 PM",note:"3 km river walk, partly off-leash.",see:[
+        ["Suspension bridges","y"],["Old gold-mining relics","y"],["Off-leash past the end of Riverside Ave","y"]]},
+      {n:"Bright Brewery",ll:[-36.7264,146.9618],t:"6:30 PM",note:"Dinner by the river. Book ahead.",see:[
+        ["Riverside beer garden","y"]]}]},
+    {name:"Day 3",title:"Down the valley and home",color:"#2a6fb0",stops:[
+      {n:"Bright",ll:[-36.7257,146.9496],t:"9:00 AM",note:"Leave.",dup:1},
+      {n:"Porepunkah",ll:[-36.6960,146.9100],t:"9:15 AM",note:"Quiet river village.",see:[
+        ["Ovens River swimming spots","o"],["Views up to Mt Buffalo (the park itself: no dogs)","y"],["Murray to Mountains Rail Trail","o"]]},
+      {n:"Ovens Hotel",ll:[-36.6070,146.7820],t:"10:00 AM",note:"Coffee at the country pub.",see:[
+        ["Outdoor tables","o"]]},
+      {n:"Myrtleford",ll:[-36.5600,146.7240],t:"10:30 AM",note:"Poplar-lined entrance, cafés.",see:[
+        ["Reform Hill Lookout loop (3.7 km)","y"],["Golden poplars at the town entrance","y"],["Main street cafés","o"]]},
+      {n:"Milawa",ll:[-36.4440,146.4300],t:"12:00 PM",note:"Food and wine stop.",see:[
+        ["Milawa Cheese Company","o"],["Brown Brothers cellar door","n"],["Outdoor lunch","o"]]},
+      {n:"Wangaratta",ll:[-36.3580,146.3120],t:"1:30 PM",note:"Last stop before the Hume.",see:[
+        ["Merriwa Park and gardens","o"],["Ovens and King rivers walk","o"],["River red gums","y"]]},
+      {n:"Melbourne",ll:[-37.8136,144.9631],t:"~4:30 PM",note:"Home.",home:1,dup:1}]}
   ];
-  var legend=document.getElementById("legend");
+  // kind: "book" = our pick, "back" = dog-friendly backup, "no" = no dogs
+  var LODGE=[
+    {n:"Fresh Air Accommodation",town:"Omeo",ll:[-37.1011,147.5899],kind:"book",night:"Night 1",info:"Listed as welcoming pets. Café with a view over town.",tel:"+61 427 233 558"},
+    {n:"Golden Age Hotel",town:"Omeo",ll:[-37.1008,147.5908],kind:"back",info:"Pub with rooms. Pet policy not confirmed, so ask.",tel:"+61 3 5159 1344"},
+    {n:"Omeo Holiday Park",town:"Omeo",ll:[-37.0905,147.5962],kind:"back",info:"Riverside caravan park. Ask for a pet cabin.",tel:"+61 3 5152 5646"},
+    {n:"Snug as a Bug Motel",town:"Omeo",ll:[-37.1004,147.5915],kind:"no",info:"No pets."},
+    {n:"Omeo Motel",town:"Omeo",ll:[-37.0958,147.5969],kind:"no",info:"No pets."},
+    {n:"Harrietville Hotel Motel",town:"Harrietville",ll:[-36.8885,147.0648],kind:"no",info:"No pets. Fine for a meal."},
+    {n:"High Country Motor Inn",town:"Bright",ll:[-36.7257,146.9496],kind:"book",night:"Night 2",info:"Pets allowed, ~$10–15 per night. Rooms open onto the garden.",tel:"+61 3 5755 1244"},
+    {n:"Bright Cabin & Caravan Park",town:"Bright",ll:[-36.7422,146.9751],kind:"back",info:"Pet-friendly cabins and pods. Book early.",tel:"+61 418 528 631"},
+    {n:"Bright Avenue Motor Inn",town:"Bright",ll:[-36.7290,146.9750],kind:"no",info:"No pets."},
+    {n:"Motel Sierra",town:"Bright",ll:[-36.7281,146.9686],kind:"no",info:"No pets."}
+  ];
+  var LK={book:{c:"#7a3fb0",label:"Booked stay (dogs OK)"},back:{c:"#c08a00",label:"Dog-friendly backup"},no:{c:"#8a8f94",label:"No dogs"}};
+  var DOG={y:["\ud83d\udc3e","Dogs OK"],o:["\ud83d\udc3e","Outside or on lead"],n:["\ud83d\udeab","No dogs"]};
+  var BED='<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M3 6h2v7h6V8h7a3 3 0 0 1 3 3v7h-2v-2H5v2H3z M8 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>';
+  function esc(x){return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+  function gq(ll,name){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(name?name:(ll[0]+","+ll[1]))}
   function gmaps(st){
-    var p=function(s){return s[1]+","+s[2]};
+    var p=function(s){return s.ll[0]+","+s.ll[1]};
     var mid=st.slice(1,-1).map(p).join("|");
     return "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin="+p(st[0])+"&destination="+p(st[st.length-1])+(mid?"&waypoints="+encodeURIComponent(mid):"");
   }
+
+  var legend=document.getElementById("legend");
   DAYS.forEach(function(d){
     var k=document.createElement("span");k.className="k";
-    k.innerHTML='<span class="sw" style="background:'+d.color+'"></span>'+d.name.split(" \u00b7 ")[0]+' <a href="'+gmaps(d.stops)+'" target="_blank" rel="noopener">Open in Google Maps</a>';
+    k.innerHTML='<span class="sw" style="background:'+d.color+'"></span>'+d.name+' <a href="'+gmaps(d.stops)+'" target="_blank" rel="noopener">Open in Google Maps</a>';
     legend.appendChild(k);
   });
+  var row=document.createElement("span");row.className="k lodge-legend";
+  row.innerHTML=Object.keys(LK).map(function(k){return '<span class="k"><span class="bed" style="background:'+LK[k].c+'">'+BED+'</span>'+LK[k].label+'</span>'}).join("")+
+    '<label class="k"><input type="checkbox" id="showLodge" checked> Show stays</label>';
+  legend.appendChild(row);
+
   var mapEl=document.getElementById("map");
   if(!window.maplibregl){mapEl.innerHTML='<p style="padding:20px">The map couldn\u2019t load. Use the Google Maps links below.</p>';return;}
   var map=new maplibregl.Map({
@@ -233,19 +291,13 @@ footer{margin-top:44px;color:var(--muted);font-style:italic;font-size:.98rem}
         dem:{type:"raster-dem",tiles:["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
           encoding:"terrarium",tileSize:256,maxzoom:14,attribution:"Terrain: Mapzen / AWS Open Data"}
       },
-      layers:[
-        {id:"osm",type:"raster",source:"osm"},
-        {id:"hills",type:"hillshade",source:"dem",paint:{"hillshade-exaggeration":0.35}}
-      ],
-      terrain:{source:"dem",exaggeration:1.6},
-      sky:{}
+      layers:[{id:"osm",type:"raster",source:"osm"},{id:"hills",type:"hillshade",source:"dem",paint:{"hillshade-exaggeration":0.35}}],
+      terrain:{source:"dem",exaggeration:1.6},sky:{}
     },
     center:[147.1,-37.1],zoom:7,pitch:55,bearing:-20,maxPitch:75,cooperativeGestures:true
   });
   map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"top-right");
   map.addControl(new maplibregl.FullscreenControl(),"top-right");
-
-  // 2D / 3D toggle
   var is3d=true;
   function Toggle(){}
   Toggle.prototype.onAdd=function(){
@@ -263,17 +315,17 @@ footer{margin-top:44px;color:var(--muted);font-style:italic;font-size:.98rem}
   Toggle.prototype.onRemove=function(){};
   map.addControl(new Toggle(),"top-right");
 
-  var bounds=new maplibregl.LngLatBounds(),n=0,seen={};
-  DAYS.forEach(function(d){d.stops.forEach(function(s){if(!/Melbourne/.test(s[0]))bounds.extend([s[2],s[1]])})});
+  function focusOn(popup,ll){popup.on("open",function(){map.easeTo({center:[ll[1],ll[0]],offset:[0,Math.min(160,mapEl.clientHeight*0.3)],duration:500})});return popup}
+  var bounds=new maplibregl.LngLatBounds();
+  DAYS.forEach(function(d){d.stops.forEach(function(s){if(!s.home)bounds.extend([s.ll[1],s.ll[0]])})});
 
   map.on("load",function(){
     DAYS.forEach(function(d,i){
       var id="day"+i;
-      var straight={type:"Feature",geometry:{type:"LineString",coordinates:d.stops.map(function(s){return [s[2],s[1]]})}};
-      map.addSource(id,{type:"geojson",data:straight});
+      map.addSource(id,{type:"geojson",data:{type:"Feature",geometry:{type:"LineString",coordinates:d.stops.map(function(s){return [s.ll[1],s.ll[0]]})}}});
       map.addLayer({id:id+"-casing",type:"line",source:id,layout:{"line-join":"round","line-cap":"round"},paint:{"line-color":"#ffffff","line-width":7,"line-opacity":.8}});
       map.addLayer({id:id,type:"line",source:id,layout:{"line-join":"round","line-cap":"round"},paint:{"line-color":d.color,"line-width":4,"line-dasharray":[2,2]}});
-      var coords=d.stops.map(function(s){return s[2]+","+s[1]}).join(";");
+      var coords=d.stops.map(function(s){return s.ll[1]+","+s.ll[0]}).join(";");
       fetch("https://router.project-osrm.org/route/v1/driving/"+coords+"?overview=full&geometries=geojson")
         .then(function(r){return r.json()})
         .then(function(j){
@@ -285,19 +337,41 @@ footer{margin-top:44px;color:var(--muted);font-style:italic;font-size:.98rem}
     map.fitBounds(bounds,{padding:40,pitch:55,bearing:-20,duration:0});
   });
 
+  // Stop pins with sights
+  var n=0;
   DAYS.forEach(function(d){
     d.stops.forEach(function(s){
-      var key=s[1]+","+s[2];
-      if(seen[key])return; seen[key]=1;
-      var isEnd=/Melbourne/.test(s[0]);
+      if(s.dup)return;
       var el=document.createElement("div");
-      el.className="pin"+(s[5]?" stay":"");el.style.background=d.color;
-      el.textContent=isEnd?"\u2302":String(++n);el.title=s[0];
-      var q="https://www.google.com/maps/search/?api=1&query="+s[1]+","+s[2];
-      var pop=new maplibregl.Popup({offset:16,maxWidth:"260px"}).setHTML(
-        "<b>"+s[0]+"</b>"+d.name.split(" \u00b7 ")[0]+" \u00b7 "+s[3]+(s[4]?"<br>"+s[4]:"")+'<br><a href="'+q+'" target="_blank" rel="noopener">Open in Google Maps</a>');
-      new maplibregl.Marker({element:el}).setLngLat([s[2],s[1]]).setPopup(pop).addTo(map);
+      el.className="pin";el.style.background=d.color;
+      el.textContent=s.home?"\u2302":String(++n);el.title=s.n;
+      var html='<div class="pop"><span class="pop-day" style="color:'+d.color+'">'+d.name+' · '+esc(s.t)+'</span><b>'+(s.home?"":n+". ")+esc(s.n)+'</b><p>'+esc(s.note)+'</p>';
+      if(s.see&&s.see.length){
+        html+='<div class="pop-h">Top sights</div><ul>'+s.see.map(function(x){
+          var g=DOG[x[1]];return '<li><span class="dog dog-'+x[1]+'" title="'+g[1]+'">'+g[0]+'</span>'+esc(x[0])+'</li>'}).join("")+'</ul>';
+      }
+      html+='<a href="'+gq(s.ll)+'" target="_blank" rel="noopener">Open in Google Maps</a></div>';
+      var pop=focusOn(new maplibregl.Popup({offset:16,maxWidth:"290px"}).setHTML(html),s.ll);
+      new maplibregl.Marker({element:el}).setLngLat([s.ll[1],s.ll[0]]).setPopup(pop).addTo(map);
     });
+  });
+
+  // Accommodation pins
+  var lodgeMarkers=[];
+  LODGE.forEach(function(h){
+    var k=LK[h.kind];
+    var el=document.createElement("div");
+    el.className="bed bed-pin"+(h.kind==="book"?" bed-book":"")+(h.kind==="no"?" bed-no":"");
+    el.style.background=k.c;el.innerHTML=BED;el.title=h.n;
+    var html='<div class="pop"><span class="pop-day" style="color:'+k.c+'">'+(h.night?h.night+" · ":"")+k.label+'</span><b>'+esc(h.n)+'</b><p>'+esc(h.town)+'. '+esc(h.info)+'</p>'+
+      (h.tel?'<p><a href="tel:'+h.tel.replace(/\s/g,"")+'">Call '+esc(h.tel)+'</a></p>':'')+
+      '<a href="'+gq(h.ll,h.n+" "+h.town)+'" target="_blank" rel="noopener">Open in Google Maps</a></div>';
+    var m=new maplibregl.Marker({element:el,anchor:"bottom",offset:[14,0]}).setLngLat([h.ll[1],h.ll[0]])
+      .setPopup(focusOn(new maplibregl.Popup({offset:22,maxWidth:"280px"}).setHTML(html),h.ll)).addTo(map);
+    lodgeMarkers.push(m);
+  });
+  document.getElementById("showLodge").addEventListener("change",function(e){
+    lodgeMarkers.forEach(function(m){e.target.checked?m.addTo(map):m.remove()});
   });
 })();
 </script>
