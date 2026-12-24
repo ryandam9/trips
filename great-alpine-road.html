@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Great Alpine Road with the Dog · 3 Days</title>
+<meta name="description" content="A 3-day dog-friendly Great Alpine Road loop from Melbourne: Gippsland, Omeo, over Mt Hotham to Bright, and home down the Hume.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap">
+<style>
+:root{
+  --bg:#f3f4f1; --card:#fff; --ink:#22262a; --muted:#4d5459; --line:#dfe3dd;
+  --accent:#2f6b4f; --accent-soft:#e1efe7; --sky:#cfe3ef; --snow:#ffffff;
+  --yes:#2f7a3e; --yes-soft:#ddefdc; --no:#b4372a; --no-soft:#fbe1da; --maybe:#9a6a00; --maybe-soft:#fdf0cf;
+  --font:"Newsreader",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#16191b; --card:#1f2326; --ink:#eef0ec; --muted:#b5bcb8; --line:#30363a;
+  --accent:#7cc39f; --accent-soft:#1e3328; --sky:#1d2c36; --snow:#d8dee2;
+  --yes:#7fcb86; --yes-soft:#213a2a; --no:#ff8a78; --no-soft:#3a2320; --maybe:#f7bc45; --maybe-soft:#36301c;
+  color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.55 var(--font);
+  padding:0 max(16px,env(safe-area-inset-left)) 56px max(16px,env(safe-area-inset-right))}
+.wrap{max-width:960px;margin:0 auto}
+a{color:var(--accent)}
+.back{display:inline-block;margin:20px 0 0;font-size:1rem;text-decoration:none}
+.hero{position:relative;overflow:hidden;margin-top:14px;border-radius:24px;background:var(--sky);padding:clamp(26px,6vw,52px) clamp(20px,5vw,48px) clamp(110px,18vw,170px)}
+.hero svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto}
+.kicker{font-size:.9rem;letter-spacing:.26em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-weight:600;font-size:clamp(2.3rem,7vw,3.8rem);line-height:1.02;margin:8px 0 10px;text-wrap:balance;position:relative}
+.sub{margin:0;color:var(--muted);font-size:1.12rem;max-width:52ch;position:relative}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;position:relative}
+.facts span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.95rem}
+h2{font-weight:600;font-size:1.9rem;margin:44px 0 6px}
+h2 small{display:block;font-size:1rem;color:var(--muted);font-weight:400;margin-top:2px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:16px;overflow:hidden}
+.day-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:16px 20px;background:var(--accent-soft);border-bottom:1px solid var(--line)}
+.day-head b{font-size:1.35rem;font-weight:600}
+.day-head span{color:var(--muted);font-size:1rem}
+ol.stops{list-style:none;margin:0;padding:6px 0}
+.stop{display:grid;grid-template-columns:78px 1fr auto;gap:4px 14px;padding:12px 20px;border-top:1px solid var(--line);align-items:start}
+.stop:first-child{border-top:0}
+.time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.98rem;padding-top:2px}
+.name{font-weight:600;font-size:1.12rem}
+.name a{text-decoration:none}
+.name a:hover{text-decoration:underline}
+.note{grid-column:2/4;color:var(--muted);font-size:1rem;margin-top:-2px}
+.stay{background:linear-gradient(90deg,var(--accent-soft),transparent 70%)}
+.stay .name::before{content:"Stay · ";color:var(--accent)}
+.badge{font-size:.8rem;letter-spacing:.04em;border-radius:999px;padding:2px 10px;white-space:nowrap;font-weight:600}
+.yes{background:var(--yes-soft);color:var(--yes)}
+.no{background:var(--no-soft);color:var(--no)}
+.maybe{background:var(--maybe-soft);color:var(--maybe)}
+.grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.card h3{margin:0 0 8px;font-size:1.25rem;font-weight:600}
+.card ul{margin:0;padding-left:1.1em}
+.card li{margin:4px 0}
+.card p{margin:0 0 6px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:16px;font-size:1rem}
+th,td{text-align:left;padding:10px 14px;border-top:1px solid var(--line);vertical-align:top}
+th{background:var(--accent-soft);font-weight:600;border-top:0}
+footer{margin-top:44px;color:var(--muted);font-style:italic;font-size:.98rem}
+@media (max-width:560px){.stop{grid-template-columns:64px 1fr}.stop .badge{grid-column:2;justify-self:start}.note{grid-column:2}}
+@media print{.back{display:none}.hero svg{display:none}.hero{padding-bottom:26px}.day,.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">← All trips</a>
+
+<header class="hero">
+  <span class="kicker">Road trip · Victoria</span>
+  <h1>The Great Alpine Road, with the dog</h1>
+  <p class="sub">Three days from Melbourne: out through Gippsland, up to Omeo, over Mt Hotham to Bright, and home down the Hume. Every stop and stay picked so the dog can come along.</p>
+  <div class="facts"><span>3 days · 2 nights</span><span>Summer</span><span>Dog-friendly stays</span><span>No camping</span></div>
+  <svg viewBox="0 0 960 170" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 170V112L110 52l70 40 120-82 90 60 70-34 130 86 90-58 120 70 80-40 80 44v72z" fill="var(--accent)" opacity=".35"/>
+    <path d="M300 10l-34 23 14 2 20-11 18 14 12-6z M520 26l-26 18 12 2 14-8 14 10 10-4z" fill="var(--snow)" opacity=".9"/>
+    <path d="M0 170v-36l140-48 120 38 150-60 120 54 140-40 150 50 140-30v72z" fill="var(--accent)"/>
+    <path d="M0 160c160-20 320 6 480-10s320 4 480-14v34H0z" fill="var(--bg)"/>
+  </svg>
+</header>
+
+<h2>Day by day<small>Times are a guide. Stop every couple of hours so the dog can stretch.</small></h2>
+
+<section class="day">
+  <div class="day-head"><b>Day 1 · Gippsland to Omeo</b><span>About 6 hrs of driving, the longest day</span></div>
+  <ol class="stops">
+    <li class="stop"><span class="time">8:00 AM</span><span class="name">Leave Melbourne</span><span></span><span class="note">Take the M1 and Princes Hwy east.</span></li>
+    <li class="stop"><span class="time">11:30 AM</span><span class="name"><a href="https://www.google.com/maps/search/?api=1&query=Metung+VIC">Metung</a></span><span class="badge yes">Dogs OK · on lead</span><span class="note">Lakeside village on the Gippsland Lakes. Lunch and a walk by the water.</span></li>
+    <li class="stop"><span class="time">1:00 PM</span><span class="name"><a href="https://www.google.com/maps/search/?api=1&query=Bairnsdale+VIC">Bairnsdale</a></span><span class="badge maybe">Outside only</span><span class="note">Mitchell River, the silt jetties and St Mary's Church. Dogs can't go inside the church.</span></li>
+    <li class="stop"><span class="time">2:00 PM</span><span class="name"><a href="https://www.google.com/maps/search/?api=1&query=Bruthen+VIC">Bruthen</a></span><span class="badge yes">Dogs OK</span><span class="note">Village on the Tambo River. Quick stretch stop.</span></li>
+    <li class="stop"><span class="time">3:00 PM</span><span class="name"><a href="https://www.google.com/maps/search/?api=1&query=Ensay+VIC">Ensay</a></span><span class="badge yes">Dogs OK</span><span class="note">Small valley town on the climb north.</span></li>
+    <li class="stop"><span class="time">3:30 PM</span><span class="name"><a href="https://www.google.com/maps/search/?api=1&query=Swifts+Creek+VIC">Swifts Creek</a></span><span class="badge yes">Dogs OK</span><span class="note">Bakery stop. The road gets twisty from here.</span></li>
+    <li class="stop stay"><span class="time">4:15 PM</span><span class="name"><a href="https://www.google.com/maps/search/?api=1&query=Fresh+Air+Accommodation+Omeo">Fresh Air Accommodation, Omeo</a></span><span class="badge yes">Pets welcome</span><span class="note">Night 1. Historic gold-rush town. Ring ahead to confirm the dog. Backup: Golden Age Hotel, or a pet-friendly cottage in town.</span></li>
+  </ol>
+</section>
+
+<section class="day">
+  <div class="day-head"><b>Day 2 · Over the top to Bright</b><span>About 2.5 hrs of driving</span></div>
+  <ol class="stops">
+    <li class="stop"><span class="time">10:00 AM</span><span class="name"><a href="https://www.google.com/maps/search/?api=1&query=Dinner+Plain+VIC">Dinner Plain</a></span><span class="badge yes">Dogs OK</span><span class="note">The one alpine village that welcomes dogs. Morning walk on the snow-gum trails.</span></li>
+    <li class="stop"><span class="time">11:30 AM</span><span class="name"><a href="https://www.google.com/maps/search/?api=1&query=Mt+Hotham+Alpine+Resort">Mt Hotham + Danny's Lookout</a></span><span class="badge no">Dog stays in car</span><span class="note">Victoria's highest alpine village. Drive through for the views. Dogs aren't allowed out of the car in the resort.</span></li>
+    <li class="stop"><span class="time">12:30 PM</span><span class="name"><a href="https://www.google.com/maps/search/?api=1&query=Harrietville+VIC">Harrietville</a></span><span class="badge yes">Dogs OK</span><span class="note">Lunch and a short walk by the Ovens River at the foot of the mountain.</span></li>
+    <li class="stop stay"><span class="time">2:00 PM</span><span class="name"><a href="https://www.google.com/maps/search/?api=1&query=High+Country+Motor+Inn+Bright">High Country Motor Inn, Bright</a></span><span class="badge yes">Pets OK · ~$10–15/night</span><span class="note">Night 2. Rooms have a back door to the garden. About 1 km from town. Backup: Bright Cabin &amp; Caravan Park (pet-friendly cabin).</span></li>
+    <li class="stop"><span class="time">3:30 PM</span><span class="name"><a href="https://www.google.com/maps/search/?api=1&query=Canyon+Walk+Bright">Canyon Walk</a></span><span class="badge yes">Partly off-leash</span><span class="note">Easy 3 km river walk with suspension bridges. Off-leash past the end of Riverside Ave.</span></li>
+    <li class="stop"><span class="time">6:30 PM</span><span class="name"><a href="https://www.google.com/maps/search/?api=1&query=Bright+Brewery">Bright Brewery</a></span><span class="badge yes">Beer garden</span><span class="note">Dinner by the river. Book ahead in summer.</span></li>
+  </ol>
+</section>
+
+<section class="day">
+  <div class="day-head"><b>Day 3 · Down the valley and home</b><span>About 4.5 hrs of driving</span></div>
+  <ol class="stops">
+    <li class="stop"><span class="time">9:15 AM</span><span class="name"><a href="https://www.google.com/maps/search/?api=1&query=Porepunkah+VIC">Porepunkah</a></span><span class="badge yes">Dogs OK · on lead</span><span class="note">River stroll in a quiet village 10 minutes from Bright.</span></li>
+    <li class="stop"><span class="time">10:00 AM</span><span class="name"><a href="https://www.google.com/maps/search/?api=1&query=Ovens+Hotel+Ovens+VIC">Ovens Hotel</a></span><span class="badge maybe">Outdoor seats</span><span class="note">Coffee break at the country pub.</span></li>
+    <li class="stop"><span class="time">10:30 AM</span><span class="name"><a href="https://www.google.com/maps/search/?api=1&query=Myrtleford+VIC">Myrtleford</a></span><span class="badge yes">Dogs OK</span><span class="note">Town entrance lined with poplars, and good cafés.</span></li>
+    <li class="stop"><span class="time">12:00 PM</span><span class="name"><a href="https://www.google.com/maps/search/?api=1&query=Milawa+Cheese+Company">Milawa</a></span><span class="badge maybe">Outside only</span><span class="note">Cheese and lunch. Dogs can't go inside cellar doors.</span></li>
+    <li class="stop"><span class="time">1:30 PM</span><span class="name"><a href="https://www.google.com/maps/search/?api=1&query=Wangaratta+VIC">Wangaratta</a></span><span class="badge yes">Dogs OK</span><span class="note">Gardens and river red gums. Last stretch before the Hume.</span></li>
+    <li class="stop"><span class="time">~4:30 PM</span><span class="name">Home</span><span></span><span class="note">About 2.5–3 hrs down the Hume Fwy.</span></li>
+  </ol>
+</section>
+
+<h2>Where to stay<small>Budget, no camping, dogs allowed. Always ring and mention the dog: booking sites often get pet policies wrong.</small></h2>
+<table>
+  <thead><tr><th>Night</th><th>Place</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>1 · Omeo</td><td><a href="https://www.google.com/maps/search/?api=1&query=Fresh+Air+Accommodation+Omeo">Fresh Air Accommodation</a></td><td>Listed as welcoming pets.</td></tr>
+    <tr><td>1 · backup</td><td><a href="https://www.google.com/maps/search/?api=1&query=Golden+Age+Hotel+Omeo">Golden Age Hotel</a></td><td>Pet policy not confirmed. Ask.</td></tr>
+    <tr><td>2 · Bright</td><td><a href="https://www.google.com/maps/search/?api=1&query=High+Country+Motor+Inn+Bright">High Country Motor Inn</a></td><td>Pets allowed for a small nightly fee.</td></tr>
+    <tr><td>2 · backup</td><td><a href="https://www.google.com/maps/search/?api=1&query=Bright+Cabin+and+Caravan+Park">Bright Cabin &amp; Caravan Park</a></td><td>Pet-friendly cabins. Book early.</td></tr>
+  </tbody>
+</table>
+<div class="grid2">
+  <div class="card"><h3>No dogs here</h3><ul>
+    <li>Harrietville Hotel Motel</li><li>Bright Avenue Motor Inn, Motel Sierra (Bright)</li>
+    <li>Omeo Motel, Snug as a Bug Motel</li><li>Colonial Bank Motel, Omeo (booking sites say no)</li></ul></div>
+  <div class="card"><h3>Skip with a dog</h3><ul>
+    <li>Mt Buffalo National Park</li><li>Mt Feathertop and the Razorback hike</li>
+    <li>Walks inside Alpine National Park</li><li>Getting out of the car at Mt Hotham</li></ul></div>
+</div>
+
+<h2>Good to know</h2>
+<div class="grid2">
+  <div class="card"><h3>For the dog</h3><ul>
+    <li>Water, bowl, lead, poo bags and her bed</li>
+    <li>Car-sickness kit for the twisty Omeo and Hotham roads</li>
+    <li>Never leave her in a parked car in summer</li>
+    <li>Look up the nearest vet in Omeo and Bright before you go</li></ul></div>
+  <div class="card"><h3>Snakes</h3><ul>
+    <li>December is snake season. Stick to clear paths</li>
+    <li>Keep the dog on lead in long grass</li>
+    <li>Walk in the morning, wear closed shoes</li>
+    <li>If you see one, back away slowly</li>
+    <li>If someone is bitten, keep still and call 000. If the dog is bitten, go straight to a vet</li></ul></div>
+  <div class="card"><h3>Before you leave</h3><ul>
+    <li>Check the fire danger rating and the VicEmergency app each morning</li>
+    <li>Book both nights early. Summer holidays fill fast</li>
+    <li>Fill up the car in Bairnsdale or Omeo, because fuel is sparse in between</li></ul></div>
+</div>
+
+<footer>Pet policies and opening hours change, so confirm before you go.</footer>
+</div>
+</body>
+</html>
